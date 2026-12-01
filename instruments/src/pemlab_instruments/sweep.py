@@ -103,6 +103,44 @@ class Sweep:
         else:
             time.sleep(seconds)
 
+    def wait_for_input(self, prompt: str = "Weiter mit Enter, Abbruch mit Ctrl+C") -> None:
+        """Wait until you continue, e.g. after changing something by hand.
+
+        Without a live plot press Enter in the console. With a live plot press Enter or space
+        **in the plot window** (the prompt is its title), which keeps the window responsive.
+        Ctrl+C ends the measurement, in the plot window as well as in the console.
+        """
+        figures = [plot.fig for plot in self._live if plot.is_open()]
+        if not figures:
+            input(prompt + " ")
+            return
+
+        import matplotlib.pyplot as plt
+
+        keys: list[str] = []
+
+        def on_key(event) -> None:
+            if event.key in ("enter", " ", "ctrl+c"):
+                keys.append(event.key)
+
+        connections = [(f, f.canvas.mpl_connect("key_press_event", on_key)) for f in figures]
+        plot = next(p for p in self._live if p.fig is figures[0])
+        title = plot.ax.get_title()
+        plot.ax.set_title(prompt)
+        print(prompt + " (Taste im Plotfenster)")
+        try:
+            while not keys:
+                if not any(p.is_open() for p in self._live):  # all windows closed meanwhile
+                    input(prompt + " ")
+                    return
+                plt.pause(0.1)
+        finally:
+            plot.ax.set_title(title)
+            for figure, connection in connections:
+                figure.canvas.mpl_disconnect(connection)
+        if keys[0] == "ctrl+c":  # a key press in the window raises no KeyboardInterrupt itself
+            raise KeyboardInterrupt
+
     def rows_as_dicts(self) -> list[dict[str, np.float64]]:
         columns = self.log.columns
         return [dict(zip(columns, map(np.float64, row))) for row in self.log.rows]

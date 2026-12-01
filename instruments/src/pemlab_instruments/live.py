@@ -107,6 +107,10 @@ class LivePlot:
         self.ax.autoscale_view()
         plt.pause(0.001)  # draws and lets the window handle its events
 
+    def is_open(self) -> bool:
+        """False once the window has been closed."""
+        return plt.fignum_exists(self.fig.number)
+
     def save(self, path: Union[str, Path], timestamp: bool = True) -> Path:
         """Save the current state of the plot (pdf, png, ...) and return the real path.
 

@@ -26,6 +26,8 @@
 - Documentation in two parts, examples are workflow notebooks
 
 ### Added
+- `pemlab_instruments`: `Sweep.wait_for_input(prompt)` waits for a key (in the plot window with a
+  `LivePlot`, else Enter in the console), Ctrl+C ends the measurement; `LivePlot.is_open()`
 - `Project.propagate(name, formula, result, show, **parameters)` and `pemlab.propagate`: Gaussian
   error propagation of a single value. Every parameter is a keyword argument named like the
   function argument, `R=(value, uncertainty, name)` (a number alone is exact). Only parameters

@@ -128,6 +128,9 @@ plot.show()                                              # keeps the window open
 - The csv file is written **row by row**, nothing is lost if something goes wrong.
 - **Ctrl+C** ends the block cleanly; the rows so far stay in `sweep.log` and in the csv file, and
   the code behind the block runs on. `sweep.interrupted` tells whether it was interrupted.
+- `sweep.wait_for_input(prompt)` waits for you, e.g. after changing something by hand. With a
+  `LivePlot` press Enter or space **in the plot window** (it stays responsive, the prompt is its
+  title), without one press Enter in the console. Ctrl+C ends the measurement in both places.
 - `sweep.on_row(callback)` calls your function after every row (printing, checks, more plots).
 - `LivePlot` takes a column name or a function of the row (a dict) for `x` and `y`, so the live
   plot can show $|H| = U_a/U_e$ while the file keeps the raw voltages. `LiveStyle` is its look

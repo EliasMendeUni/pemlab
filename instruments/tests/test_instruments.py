@@ -380,3 +380,39 @@ def test_live_plot_save_has_date_and_time(tmp_path):
     second = plot.save(tmp_path / "plots" / "p.png")
     assert first != second and first.name.startswith("p_") and first.exists() and second.exists()
     assert plot.save(tmp_path / "plain.png", timestamp=False) == tmp_path / "plain.png"
+
+
+def test_wait_for_input_uses_the_console_without_live_plot(monkeypatch):
+    from pemlab_instruments import Sweep
+
+    prompts = []
+    monkeypatch.setattr("builtins.input", prompts.append)
+    with Sweep([1], columns=["x"]) as sweep:
+        sweep.wait_for_input("set it")
+    assert prompts == ["set it "]
+
+
+@pytest.mark.parametrize("key, rows", [("enter", 2), ("ctrl+c", 0)])
+def test_wait_for_input_takes_keys_from_the_plot_window(monkeypatch, key, rows):
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    from matplotlib.backend_bases import KeyEvent
+
+    from pemlab_instruments import LivePlot, Sweep
+
+    with Sweep([1, 2], columns=["x", "y"]) as sweep:
+        plot = LivePlot(sweep, x="x", y="y")
+
+        def press(_):
+            canvas = plot.fig.canvas
+            canvas.callbacks.process("key_press_event", KeyEvent("key_press_event", canvas, key))
+
+        monkeypatch.setattr(plt, "pause", press)
+        for x in sweep:
+            sweep.wait_for_input()
+            sweep.add(x)
+    assert len(sweep.log) == rows
+    assert sweep.interrupted == (key == "ctrl+c")
+    plt.close(plot.fig)
